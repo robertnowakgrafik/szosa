@@ -4,8 +4,9 @@ A photoreal racing game that runs in the browser, on a phone or a computer. Noth
 
 **[Play / Zagraj](https://robertnowakgrafik.github.io/szosa/)** · [Case study on Behance](https://www.behance.net/gallery/260607079/Szosa-Photoreal-Browser-Racing-Game-threejs-Claude)
 
-![Suburbs at dusk after rain](zrzuty/przedmiescia-zmierzch.jpg)
+![Driving through a house](zrzuty/przez-dom.jpg)
 
+- **Drive through the house.** Hit a house, shop or block fast enough and the wall cracks into thin irregular slabs and thousands of small shards. What loses its support falls. Fences, lamp posts and traffic lights break as well.
 - **Real damage.** The car body is a lattice of 215 points and 1,810 beams that bend, harden and snap. Panels fall off, windows shatter, the paint is scratched to bare metal.
 - **Weather changes the driving.** Rain, snow and ice change the grip under each wheel, and fog takes the view away. Stopping from 100 km/h with the modern handling setting: 34 m on dry asphalt, 50 m on wet, 91 m on snow, 225 m on ice.
 - **Eight locations,** each with four fixed routes and any number of random ones.
@@ -15,7 +16,8 @@ A photoreal racing game that runs in the browser, on a phone or a computer. Noth
 | | |
 |---|---|
 | ![Damage](zrzuty/zniszczenia.jpg) | ![Rain from the driver's seat](zrzuty/kabina-deszcz.jpg) |
-| ![Snow](zrzuty/pogoda-snieg.jpg) | ![Police chase](zrzuty/poscig.jpg) |
+| ![A house after the crash](zrzuty/burzenie.jpg) | ![Snow](zrzuty/pogoda-snieg.jpg) |
+| ![Police chase](zrzuty/poscig.jpg) | ![Suburbs at dusk after rain](zrzuty/przedmiescia-zmierzch.jpg) |
 
 ## Controls / Sterowanie
 
@@ -30,7 +32,7 @@ A gamepad works too. On a phone the buttons are on the screen.
 
 ## Po polsku
 
-Szosa to gra wyścigowa w przeglądarce, na telefon i komputer, bez instalacji. Karoseria naprawdę gnie się przy zderzeniu, a deszcz, śnieg i lód zmieniają hamowanie i skręcanie. Osiem lokacji, trasy stałe i losowe, policja z wyłącznikiem.
+Szosa to gra wyścigowa w przeglądarce, na telefon i komputer, bez instalacji. Karoseria naprawdę gnie się przy zderzeniu, domy, płoty i słupy pękają na drobne kawałki, a deszcz, śnieg i lód zmieniają hamowanie i skręcanie. Osiem lokacji, trasy stałe i losowe, policja z wyłącznikiem.
 
 ## Run it locally / Uruchomienie u siebie
 
@@ -49,7 +51,8 @@ Direction, design and testing: Robert Nowak. Code written with Claude.
 - Traffic: “Generic passenger car pack” and “Generic civil service vehicles pack”, comrade1280 (Sketchfab, CC BY 4.0), modified.
 - Arms: “FPS Arms with Advanced Rig”, bionic_leaf (Sketchfab, CC BY 4.0), modified.
 - Plants, ground, sky: Poly Haven (CC0). Facades: ambientCG (CC0).
-- Sounds from Freesound (FSD50K). CC BY 4.0: toadpuppy, sandyrb, Halleck, shortshorts, TheScarlettWitch89, YleArkisto, Otakua, D W, Soundholder, Marth8880. CC0: Chippy569, HoBoTrails, Johnnyfarmer, adcbicycle, rodincoil, Adam_N, FxKid2, lluiset7, martian, alexftw123, kmyers1316, Pól, RutgerMuller, toiletrolltube, Sevin7, iut_Paris8.
+- Sounds from Freesound (FSD50K). CC BY 4.0: toadpuppy, sandyrb, Halleck, shortshorts, TheScarlettWitch89, YleArkisto, Otakua, D W, Soundholder, Marth8880, kwahmah_02, CGEffex, CosmicEmbers, cmusounddesign, barrigan, ScottFerguson1. CC0: Chippy569, HoBoTrails, Johnnyfarmer, adcbicycle, rodincoil, Adam_N, FxKid2, lluiset7, martian, alexftw123, kmyers1316, Pól, RutgerMuller, toiletrolltube, Sevin7, iut_Paris8, kb7clx, PauliusI, qubodup, Link-Boy, newagesoup, mickyman5000, EagleStealthTeam, musicmasta1.
+- Pedestrians: MakeHuman and MPFB (CC0), clothes changed.
 - three.js and Jolt Physics: MIT.
 
 Shop names, signs and badges are invented.
