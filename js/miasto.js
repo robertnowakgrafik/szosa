@@ -1,4 +1,5 @@
 // Otoczenie szerokiej drogi: miasto, wiadukt, bramownice, wiatraki, tunel z galerią oraz auta ruchu ulicznego
+import {zaparkuj} from './parking.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {roadX,roadDX,roadH,roadW,height,hash,smooth,clamp,town,pad,isCity,osiedle,biome,tunnel,gorge,mul,lokMiasto,przedm,noise} from './world.js';
@@ -87,6 +88,8 @@ export class Roadside{
     this.wT=new THREE.InstancedMesh(tg,wt,24);this.wR=new THREE.InstancedMesh(mergeGeometries(bl),wt,24);for(const m of[this.wT,this.wR]){m.frustumCulled=false;m.count=0;m.castShadow=false;scene.add(m)}this.wP=[];this.st=new Street(scene,land,q);this.hd=new Handel(this.st,this.fm,land,q);this.hd.wolne(this.Z);this.ty=new Tyly(scene,q.near<50)}
   wipe(a){for(const m of a){this.scene.remove(m);m.geometry.dispose()}a.length=0}
   get obs(){return[...this.Z.values()].flatMap(z=>z.obs).concat(this.hd.ob||[])}
+  // utwardzone place parkingów: d to odległość od osi drogi liczona od krawędzi pasów
+  plac(x,z,d){const a=Math.abs(d);if(a<9||a>50)return 0;for(const Z of this.Z.values())if(Z.wol)for(const w of Z.wol)if(w[4]*d>0&&z>w[0]-3&&z<w[1]+3&&a>w[2]&&a<w[3])return 1;return 0}
   parked(z0){return[...this.Z.values()].flatMap(z=>z.park).filter(p=>Math.abs(p.z-z0)<240)}
   clear(){this.pot=null;this.ty.brud=true;this.jedzie=false;this.hd.lt=NaN;this.hd.pp=null;this.st.clear();for(const z of this.Z.values())this.wipe(z.ms);this.Z.clear();this.tk=NaN;U.uTu.value.w=0}
   add(a,g,m,x,y,z,sh=true){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=sh;o.receiveShadow=true;this.scene.add(o);a.push(o);return o}
@@ -135,7 +138,7 @@ export class Roadside{
         if(pp&&pp.gap>4&&pp.gap<6.2)AL.push({z:pp.z1+pp.gap/2,s,w:pp.gap,dp:Math.min(pp.dp,dp),f:R()<.5?1:-1});pp={z1:z9+w,gap,dp}}
       for(let z=a0-5+R()*8;z<b0-18;){yield;const w=Math.min(18+R()*16,b0-z),zc=z+w/2;z+=w+7+R()*14;if(z<a0||ex(zc,s,w/2))continue;bld(zc,s,38+R()*8,w,14+R()*8,4.1+3.2*(5+Math.floor(R()*(MIA?13:9))),R()<.4?1:0)}
       for(let z=a0+5+R()*12;z<b0-24;){yield;const w=22+R()*12;if(!ex(z+w/2,-s*9,w/2))bld(z+w/2,s,74+R()*22,w,20+R()*8,4.1+3.6*(14+Math.floor(R()*(MIA?30:24))),1);z+=w+(MIA?18+R()*26:30+R()*46)}}
-    if(!PR){const MD=os?['sedan','kombi','hatch','maly','van','sedan','kombi','maly']:['sedan','kombi','hatch','suv','maly','van','suv','hatch'],PC=os?SPLOWIALE:LAKIERY;for(const s of[-1,1])for(let z=a0+5;z<b0-4;z+=6.4+R()*2.6){if(R()<.42||ex(z,s,6)||przej.some(p=>Math.abs(p-z)<9)||rus&&rus.s==s&&Math.abs(rus.z-z)<17)continue;const id=MD[Math.floor(R()*8)],D=TYP[id];if(!D)continue;const th=Math.atan(roadDX(z))+(s<0?Math.PI:0)+(R()-.5)*.03,[x,Z]=at(z,s*(roadW(z)+7.0+R()*.15)),y=height(x,Z),M=new THREE.Matrix4().makeRotationY(th);M.setPosition(x,y+.01,Z);Zn.park.push({pk:1,mdl:id,col:PC[Math.floor(R()*8)],M,z:Z,roll:R()*6});Zn.obs.push({t:'box',x,y,z:Z,c:Math.cos(th),s:Math.sin(th),hx:D.hx*.93,hy:D.hy,hz:D.hz,cap:52000,k:2.4e5,mu:.35,car:1})}}
+    if(!PR){const MD=os?['sedan','kombi','hatch','maly','van','sedan','kombi','maly']:['sedan','kombi','hatch','suv','maly','van','suv','hatch'],PC=os?SPLOWIALE:LAKIERY;for(const s of[-1,1])for(let z=a0+5;z<b0-4;z+=6.4+R()*2.6){if(R()<.42||ex(z,s,6)||przej.some(p=>Math.abs(p-z)<9)||rus&&rus.s==s&&Math.abs(rus.z-z)<17)continue;const id=MD[Math.floor(R()*8)],D=TYP[id];if(!D)continue;const th=Math.atan(roadDX(z))+(s<0?Math.PI:0)+(R()-.5)*.03,[x,Z]=at(z,s*(roadW(z)+7.0+R()*.15)),y=height(x,Z),M=new THREE.Matrix4().makeRotationY(th);M.setPosition(x,y+.01,Z);zaparkuj(Zn,{pk:1,mdl:id,col:PC[Math.floor(R()*8)],M,z:Z,roll:R()*6},{t:'box',x,y,z:Z,c:Math.cos(th),s:Math.sin(th),hx:D.hx*.93,hy:D.hy,hz:D.hz,cap:52000,k:2.4e5,mu:.35,car:1})}}
     yield;const mk=(p,n)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));return g};const g=mk(P,N);g.setAttribute('aB',new THREE.Float32BufferAttribute(A,4));this.add(Zn.ms,g,this.fm,X0,0,Z0);
     if(NP.length){const n=mk(NP,NN);n.setAttribute('uv',new THREE.Float32BufferAttribute(NU,2));this.add(Zn.ms,n,this.neon,X0,0,Z0,false)}
     if(RP.length)this.add(Zn.ms,mergeGeometries(RP.flatMap(([x,y,z])=>[box(.14,8,.14,x-X0,y,z-Z0),box(.7,.7,.7,x-X0,y+4,z-Z0)])),this.red,X0,0,Z0,false);

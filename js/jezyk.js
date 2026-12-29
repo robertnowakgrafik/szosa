@@ -65,6 +65,7 @@ Po deszczu|After rain
 Deszcz|Rain
 Burza|Storm
 Śnieg|Snow
+Mroźne słońce|Frosty sun
 Pora dnia|Time of day
 Czas płynie|Time passes
 Światła: auto|Lights: auto
@@ -87,6 +88,10 @@ Przeszkody: tak|Obstacles: on
 Przeszkody: nie|Obstacles: off
 Burzenie budynków: tak|Destructible buildings: on
 Burzenie budynków: nie|Destructible buildings: off
+Rozmycie ruchu: tak|Motion blur: on
+Rozmycie ruchu: nie|Motion blur: off
+Rozmycie ruchu włączone|Motion blur on
+Obraz bez rozmycia ruchu|No motion blur
 Budynki, płoty i słupy pękają przy mocnym uderzeniu|Buildings, fences and poles break when hit hard
 Budynki nie do zburzenia|Buildings cannot be destroyed
 Słup złamany|Pole snapped
@@ -124,6 +129,9 @@ Jeszcze raz|Try again
 Lód|Ice
 Głęboki śnieg|Deep snow
 Mokra trawa|Wet grass
+Posadzka|Floor tiles
+Kostka|Paving
+Mokra kostka|Wet paving
 Trawa|Grass
 Mokry szuter|Wet gravel
 Mokry asfalt|Wet asphalt
