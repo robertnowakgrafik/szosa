@@ -37,19 +37,22 @@ void look(vec3 paint,inout vec3 c,inout float R,inout float M,inout vec3 nr){if(
   else if(m==21){c=vec3(.30,.17,.11);R=.6;cab=true;}
   else if(m==3){R=.58;cab=vR.z<1.15&&vR.y<1.12&&abs(vR.x)<.725&&vR.z>-1.9;}
   else if(m==4||m==5||m==12){c=m==5?uTrim:m==4?vec3(.020,.020,.022):vec3(.014);R=m==12?.9:.55;cab=true;float w=length(fwidth(vUvC));if(w<.6){vec3 t=texture2D(uHex,vUvC).xyz*2.-1.;float k=smoothstep(.6,.1,w);t.xy*=.85*k;vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vUvC),s1=dFdy(vUvC);vec3 p1=cross(q1,nr),p0=cross(nr,q0),T=p1*s0.x+p0*s1.x,B=p1*s0.y+p0*s1.y;float dd=max(dot(T,T),dot(B,B));if(dd>0.){float sc=inversesqrt(dd);nr=normalize(T*t.x*sc+B*t.y*sc+nr*t.z);}c*=.72+.45*t.z;}}
+  else if(m==23){c=vec3(.0045);R=.96;gCC=0.;} // głębia szczelin między panelami
   else if(m==6){c=vec3(.75);R=.03;M=1.;}
   else if(m==7){float ok=vR.x>0.?uLampOk.x:uLampOk.y;c=vec3(.42,.43,.44);R=.16;M=.9;gCC=1.;vec2 q=vec2(abs(vR.x),vR.y);float a=length((q-vec2(.635,.658))*vec2(1.,1.1)),b=length((q-vec2(.550,.668))*vec2(1.,1.1)),dl=smoothstep(.009,.004,abs(q.y-(.735+.10*(q.x-.6))))*step(.50,q.x);
     c*=.55+.45*step(.5,fract(q.y*36.+q.x*9.));gE=vec3(1.,.93,.82)*ok*uHead*(1.9*exp(-a*a*260.)+.9*exp(-b*b*320.)+.10)+vec3(.90,.96,1.)*dl*ok*(.9+uHead*2.2);}
-  else if(m==8){c=vec3(.10,.002,.003);R=.22;gCC=.30;vec2 q=vec2(abs(vR.x),vR.y);if(vR.y>1.25)gE=vec3(1.,.02,.012)*uBrake*9.;else{
-    float w=smoothstep(.668,.673,q.y)*smoothstep(.712,.707,q.y),am=smoothstep(.612,.617,q.y)*smoothstep(.660,.655,q.y)*0.,gr=.55+.45*smoothstep(.2,.45,abs(fract(q.x*48.)-.5)+abs(fract(q.y*48.)-.5)*.6);c=mix(c,vec3(.42),w);
-    float ring=smoothstep(.016,.006,abs(length((q-vec2(.70,.775))*vec2(1.,1.12))-.052)),core=smoothstep(.045,.0,length(q-vec2(.70,.775)));
-    gE=vec3(1.,.010,.006)*gr*(1.-w)*(uTail*(.10+1.5*ring)+uBrake*(.75+4.*core+2.*ring))+vec3(1.,.96,.9)*w*uRev*4.;}}
+  else if(m==8){c=vec3(.13,.003,.004);R=.10;gCC=.55;vec2 q=vec2(abs(vR.x),vR.y);if(vR.y>1.25)gE=vec3(1.,.02,.012)*uBrake*9.;else{
+    // komory: pierścień LED, cofania na klapie, kierunkowskaz na górze, czarne przegrody i ramka przy krawędzi
+    float gr=.55+.45*smoothstep(.2,.45,abs(fract(q.x*62.)-.5)+abs(fract(q.y*62.)-.5)*.6),kl=step(q.x,.568),w=smoothstep(.876,.879,q.y)*smoothstep(.908,.905,q.y)*kl*smoothstep(.385,.390,q.x),am=smoothstep(.992,.995,q.y)*(1.-kl);
+    float pr1=smoothstep(.0032,.0014,abs(q.y-.912))*kl+smoothstep(.0032,.0014,abs(q.y-.872))*kl+smoothstep(.0032,.0014,abs(q.y-.990))*(1.-kl);vec2 rs=vec2(kl>.5?.485:.668,kl>.5?.952:.925),rq=(q-rs)*vec2(1.,1.12);float rd=length(rq),r0=kl>.5?.028:.046,ring=smoothstep(.0065,.0030,abs(rd-r0)),core=smoothstep(r0,.0,rd);
+    c*=.35+.65*gr;c=mix(c,vec3(.045,.001,.002),smoothstep(r0+.012,r0+.008,rd));c=mix(c,vec3(.16,.006,.008),ring);c=mix(c,vec3(.30,.10,.012)*(.6+.5*gr),am);c=mix(c,vec3(.40)*(.7+.4*gr),w);c=mix(c,vec3(.003),clamp(pr1,0.,1.));R=.10;
+    float zg=(1.-w)*(1.-am)*(1.-clamp(pr1,0.,1.));gE=vec3(1.,.010,.006)*zg*(uTail*(.10*gr+1.7*ring)+uBrake*(.7*gr+4.*core+2.*ring))+vec3(1.,.96,.9)*w*uRev*4.;}}
   else if(m==9){c=vec3(.30,.10,.012);R=.12;gCC=1.;gE=vec3(1.,.42,.06)*uHead*.25;}
   else if(m==10){c=vec3(.30);R=.42;M=.9;cab=true;}
   else if(m==11){c=vec3(.045);R=.6;M=.4;cab=abs(vR.x)<.95&&vR.y>.3&&vR.z<1.2;}
-  else if(m==13){c=uFel<.5?vec3(.40,.405,.41):uFel<1.5?vec3(.017):vec3(.36,.20,.06);R=uFel>.5&&uFel<1.5?.36:.26;M=uFel>.5&&uFel<1.5?.3:.95;gCC=.5;}
+  else if(m==13){c=uFel<.5?vec3(.40,.405,.41):uFel<1.5?vec3(.017):vec3(.36,.20,.06);float rl=length(vR.yz),ra=atan(vR.y,vR.z)*.7958,sr=length(vec2((fract(ra)-.5)*1.2566*rl,rl-.056));c*=1.+.10*sin(rl*1500.)*smoothstep(1.6,.4,ds);c=mix(c,vec3(.010),smoothstep(.0098,.0082,sr));c=mix(c,vec3(.30),smoothstep(.0068,.0056,sr)*.8);c=mix(c,vec3(.055,.045,.038),clamp(uDirt*.8+.10,0.,.75)*smoothstep(.10,.21,rl)*(.5+.6*n3(vR*60.)));R=uFel>.5&&uFel<1.5?.36:.26;M=uFel>.5&&uFel<1.5?.3:.95;gCC=.5;}
   else if(m==14){c=vec3(.016);R=.38;M=.3;gCC=.6;}
-  else if(m==15){float l=length(vR.yz);c=vec3(.017)*(1.+.35*step(.5,fract(l*95.)));R=.88;c=mix(c,vec3(.11,.09,.07),uDirt*.5);}
+  else if(m==15){float l=length(vR.yz),an=atan(vR.y,vR.z);c=vec3(.017)*(1.+.35*step(.5,fract(l*95.)));float nap=smoothstep(.013,.011,abs(l-.268))*step(.25,fract(an*.4775))*step(.42,h3(vec3(floor(an*64.),floor((l-.255)*190.),1.)));c=mix(c,vec3(.040),nap*.8);c*=1.-.45*step(.292,l)*step(.5,fract(an*22.));R=.88;c=mix(c,vec3(.11,.09,.07),uDirt*.5);}
   else if(m==16){float a=atan(vR.y,vR.z)*3.183*11.,x=vR.x;float g=step(.14,abs(fract(a+abs(x)*9.)-.5))*step(.008,abs(abs(x)-.045))*step(.006,abs(x));c=vec3(.016)*mix(.25,1.,g);R=.92;c=mix(c,vec3(.12,.095,.07),uDirt*.6);}
   else if(m==17){float l=length(vR.yz);c=vec3(.33)*(1.+.12*sin(l*900.));R=.36;M=.9;if(l<.13)c*=.35;}
   else if(m==18){c=vec3(.42,.012,.010);R=.35;gCC=.8;}

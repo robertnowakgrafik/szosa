@@ -1,7 +1,7 @@
 // Dwa języki interfejsu. Gra pisze wszystko po polsku, a ten moduł podmienia teksty na stronie na angielskie,
 // zanim przeglądarka je narysuje. Szyldy i znaki w świecie gry zostają polskie, bo to polskie ulice.
 const D=`Szosa|Szosa
-Za każdym razem inna trasa. Wyprzedź sześciu rywali albo ucieknij patrolowi. Blacha się gnie, części odpadają, szyby pękają. Na deszczu, śniegu i lodzie auto hamuje dłużej i inaczej skręca, a mgła zabiera widok.|A different route every time. Overtake six rivals or shake off the patrol. Metal bends, parts fall off, windows shatter. In rain, snow and ice the car takes longer to stop and turns differently, and fog hides the road.
+Za każdym razem inna trasa. Wyprzedź sześciu rywali albo ucieknij patrolowi. Blacha się gnie, części odpadają, a domy, płoty i słupy pękają przy mocnym uderzeniu. Na deszczu, śniegu i lodzie auto hamuje dłużej i inaczej skręca, a mgła zabiera widok.|A different route every time. Overtake six rivals or shake off the patrol. Metal bends, parts fall off, and houses, fences and poles break when hit hard. In rain, snow and ice the car takes longer to stop and turns differently, and fog hides the road.
 Wczytuję|Loading
 Buduję teren|Building terrain
 Przygotowuję grafikę|Preparing graphics
@@ -85,6 +85,14 @@ Ruch uliczny: tak|Traffic: on
 Ruch uliczny: nie|Traffic: off
 Przeszkody: tak|Obstacles: on
 Przeszkody: nie|Obstacles: off
+Burzenie budynków: tak|Destructible buildings: on
+Burzenie budynków: nie|Destructible buildings: off
+Budynki, płoty i słupy pękają przy mocnym uderzeniu|Buildings, fences and poles break when hit hard
+Budynki nie do zburzenia|Buildings cannot be destroyed
+Słup złamany|Pole snapped
+W drzazgi|Smashed to pieces
+Ściana przebita|Wall breached
+Budynek runął|Building collapsed
 Pilot: tak|Co-driver: on
 Pilot: nie|Co-driver: off
 Autopilot|Autopilot
@@ -107,8 +115,8 @@ Wysoka|High
 Klawisze: W A S D, spacja (ręczny), Shift nitro, C kamera, R naprawa, N powrót na trasę, B zapora, T zwolnione tempo, L światła, O przeszkody, K policja, P autopilot, F licznik klatek. Działa też pad.|Keys: W A S D, space (handbrake), Shift nitro, C camera, R repair, N back on road, B barrier, T slow motion, L lights, O obstacles, K police, P autopilot, F frame counter. A gamepad works too.
 Użyte materiały i licencje|Assets and licences
 Auto: „Generic USA/EU Station wagon”, anserkon (Sketchfab, CC BY 4.0), zmienione: nowy lakier, przód, światła i wnętrze, zagęszczona siatka. Kierownica i zaciski: CarConcept, Eric Chadwick i Darmstadt Graphics Group (Khronos glTF Sample Assets, CC BY 4.0). Ruch uliczny: „Generic passenger car pack” i „Generic civil service vehicles pack”, comrade1280 (Sketchfab, CC BY 4.0), zmienione kolory i ustawienie. Wnętrze i przedmieścia zbudowane w kodzie na podstawie zdjęć autora. Ręce: „FPS Arms with Advanced Rig”, bionic_leaf (Sketchfab, CC BY 4.0), zmienione: poza chwytu, rękawice i rękaw.|Car: “Generic USA/EU Station wagon”, anserkon (Sketchfab, CC BY 4.0), changed: new paint, front, lights and interior, denser mesh. Steering wheel and calipers: CarConcept, Eric Chadwick and Darmstadt Graphics Group (Khronos glTF Sample Assets, CC BY 4.0). Traffic: “Generic passenger car pack” and “Generic civil service vehicles pack”, comrade1280 (Sketchfab, CC BY 4.0), changed colours, details and placement. Interior and suburbs built in code from the author's photos. Hands: “FPS Arms with Advanced Rig”, bionic_leaf (Sketchfab, CC BY 4.0), changed: grip pose, gloves and sleeve.
-Elewacje: ambientCG (CC0). Rośliny, podłoże, niebo: Poly Haven (CC0).|Facades: ambientCG (CC0). Plants, ground, sky: Poly Haven (CC0).
-Dźwięki z Freesound (zbiór FSD50K), pocięte i zmiksowane. CC BY 4.0: toadpuppy, sandyrb, Halleck, shortshorts, TheScarlettWitch89, YleArkisto, Otakua, D W, Soundholder, Marth8880. CC0: Chippy569 (silnik), HoBoTrails, Johnnyfarmer, adcbicycle, rodincoil, Adam_N, FxKid2, lluiset7, martian, alexftw123, kmyers1316, Pól, RutgerMuller, toiletrolltube, Sevin7, iut_Paris8.|Sounds from Freesound (FSD50K set), cut and mixed. CC BY 4.0: toadpuppy, sandyrb, Halleck, shortshorts, TheScarlettWitch89, YleArkisto, Otakua, D W, Soundholder, Marth8880. CC0: Chippy569 (engine), HoBoTrails, Johnnyfarmer, adcbicycle, rodincoil, Adam_N, FxKid2, lluiset7, martian, alexftw123, kmyers1316, Pól, RutgerMuller, toiletrolltube, Sevin7, iut_Paris8.
+Elewacje: ambientCG (CC0). Rośliny, podłoże, niebo: Poly Haven (CC0). Przechodnie: MakeHuman i MPFB (CC0), zmienione ubrania.|Facades: ambientCG (CC0). Plants, ground, sky: Poly Haven (CC0). Pedestrians: MakeHuman and MPFB (CC0), clothes changed.
+Dźwięki z Freesound (zbiór FSD50K), pocięte i zmiksowane. CC BY 4.0: toadpuppy, sandyrb, Halleck, shortshorts, TheScarlettWitch89, YleArkisto, Otakua, D W, Soundholder, Marth8880, kwahmah_02, CGEffex, CosmicEmbers, cmusounddesign, barrigan, ScottFerguson1. CC0: Chippy569 (silnik), HoBoTrails, Johnnyfarmer, adcbicycle, rodincoil, Adam_N, FxKid2, lluiset7, martian, alexftw123, kmyers1316, Pól, RutgerMuller, toiletrolltube, Sevin7, iut_Paris8, kb7clx, PauliusI, qubodup, Link-Boy, newagesoup, mickyman5000, EagleStealthTeam, musicmasta1.|Sounds from Freesound (FSD50K set), cut and mixed. CC BY 4.0: toadpuppy, sandyrb, Halleck, shortshorts, TheScarlettWitch89, YleArkisto, Otakua, D W, Soundholder, Marth8880, kwahmah_02, CGEffex, CosmicEmbers, cmusounddesign, barrigan, ScottFerguson1. CC0: Chippy569 (engine), HoBoTrails, Johnnyfarmer, adcbicycle, rodincoil, Adam_N, FxKid2, lluiset7, martian, alexftw123, kmyers1316, Pól, RutgerMuller, toiletrolltube, Sevin7, iut_Paris8, kb7clx, PauliusI, qubodup, Link-Boy, newagesoup, mickyman5000, EagleStealthTeam, musicmasta1.
 Grafika 3D: three.js (MIT). Fizyka luźnych przedmiotów: Jolt Physics (MIT).|3D graphics: three.js (MIT). Loose object physics: Jolt Physics (MIT).
 Do mety|To finish
 Następna trasa|Next route
@@ -152,6 +160,7 @@ Kara za naprawy|Repair penalty
 brak|none
 Uszkodzenia|Damage
 Strzał nitro|Nitro shot
+Nitro się ładuje. Szybciej: mijanie o włos i poślizg|Nitro is charging. Faster: near misses and drifting
 Czyste wyprzedzenie|Clean overtake
 Wyprzedzony|Overtaken
 O włos|Close call

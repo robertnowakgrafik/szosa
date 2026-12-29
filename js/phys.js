@@ -117,12 +117,24 @@ export class Car{
     const c=clamp(U[0]*nx+U[1]*ny+U[2]*nz,-1,1),th=Math.acos(c);this.tilt=th;let ex=U[1]*nz-U[2]*ny,ey=U[2]*nx-U[0]*nz,ez=U[0]*ny-U[1]*nx,el=Math.hypot(ex,ey,ez);if(el<.05&&c<0){ex=F[0];ey=F[1];ez=F[2];el=1}
     const air=this.w.every(w=>!w.on),lim=air?.10:.16;if(th<lim){this.aU=null;return}
     const k=(th-lim)*(th>.5?150:95),wn=wx*nx+wy*ny+wz*nz,d=smooth(lim,lim+.12,th)*17;el=el||1;this.aU=[ex/el*k-(wx-wn*nx)*d,ey/el*k-(wy-wn*ny)*d,ez/el*k-(wz-wn*nz)*d];const m=Math.hypot(...this.aU);if(m>110)this.aU=this.aU.map(q=>q*110/m)}
+  // węzeł nie może odejść od nadwozia dalej niż pozwala blacha: na zewnątrz ok. 20 cm, do środka tyle, ile daje strefa zgniotu.
+  // pęd zabrany węzłowi wraca do całego auta, więc zderzenie nadal hamuje
+  trzymaj(M0=.10){const{n,p,v,m,rest,o,lt,up,fw,vel}=this;let gx=0,gy=0,gz=0,ile=0;
+    for(let i=0;i<n;i++){const q=i*3,x=p[q]-o[0],y=p[q+1]-o[1],z=p[q+2]-o[2],a=rest[q],b=rest[q+1],c=rest[q+2],sa=a<0?-1:1,sc=c<0?-1:1;
+      const A=x*lt[0]+y*lt[1]+z*lt[2],B=x*up[0]+y*up[1]+z*up[2],C=x*fw[0]+y*fw[1]+z*fw[2],da=(A-a)*sa,db=B-b,dc=(C-c)*sc,wz=c>0?1.15:.95;
+      const na=da>.20?.20:da<-.62?-.62:da,nb=db>.22?.22:db<-.55?-.55:db,nc=dc>.16?.16:dc<-wz?-wz:dc;if(na===da&&nb===db&&nc===dc)continue;
+      const ea=(na-da)*sa,eb=nb-db,ec=(nc-dc)*sc,X=lt[0]*ea+up[0]*eb+fw[0]*ec,Y=lt[1]*ea+up[1]*eb+fw[1]*ec,Z=lt[2]*ea+up[2]*eb+fw[2]*ec,l=Math.hypot(X,Y,Z)||1e-9,k=Math.min(1,M0/l);/* najwyżej 10 cm na krok, żeby nic nie przeskakiwało */
+      p[q]+=X*k;p[q+1]+=Y*k;p[q+2]+=Z*k;const N0=X/l,N1=Y/l,N2=Z/l,vn=(v[q]-vel[0])*N0+(v[q+1]-vel[1])*N1+(v[q+2]-vel[2])*N2;if(vn<0){v[q]-=vn*N0;v[q+1]-=vn*N1;v[q+2]-=vn*N2;gx+=vn*N0*m[i];gy+=vn*N1*m[i];gz+=vn*N2*m[i]}ile++}
+    if(ile){const M=1/this.mass;gx*=M;gy*=M;gz*=M;for(let i=0;i<n;i++){v[i*3]+=gx;v[i*3+1]+=gy;v[i*3+2]+=gz}}}
+  // kierowca chce jechać, auto dotyka przeszkody i stoi: po chwili tarcie i ścisk słabną, a auto dostaje lekkie pchnięcie w stronę jazdy
+  uwolnij(dt){const I=this.in,ch=I.thr>.25&&!(I.brk>.3),stoi=Math.hypot(this.vel[0],this.vel[2])<1.4,dot=this.impact>40;
+    this.klin=ch&&stoi&&dot?(this.klin||0)+dt:Math.max(0,(this.klin||0)-dt*(stoi?.4:1.2));const l=smooth(.45,1.5,this.klin);this.luz=l;}
   gripAt(){return{mu:1,loose:0}} // podmieniane przez pogodę
   // przeszkody w pobliżu: {t:'cyl',x,z,r,top,ref} | {t:'sph',x,y,z,r} | {t:'box',x,y,z,c,s,hx,hy,hz}
   step(dt,obs){this.obN||(this.obN=[]);
     const N=Math.min(80,Math.round(dt/DT));this.impact=0;
-    for(let q=0;q<N;q+=10){this.control(DT*10);this.frame();this.ground();this.upright(DT*10);const ob=obs?this.near(obs):null;for(let r=0;r<10&&q+r<N;r++)this.sub(ob)}
-    this.soak(dt);this.frame();this.maxImpact=Math.max(this.maxImpact*.96,this.impact);
+    for(let q=0;q<N;q+=10){this.control(DT*10);this.frame();this.ground();this.trzymaj();this.upright(DT*10);const ob=obs?this.near(obs):null;for(let r=0;r<10&&q+r<N;r++)this.sub(ob)}
+    this.soak(dt);this.uwolnij(dt);this.frame();this.trzymaj(1);this.maxImpact=Math.max(this.maxImpact*.96,this.impact);
     const x=this.p[0]+this.v[5];if(!(x===x)||Math.abs(this.vel[1])>400){this.reset(this.lastX||0,this.lastZ||0,0)}else{this.lastX=this.o[0];this.lastZ=this.o[2]}
   }
   control(dt){
@@ -139,7 +151,7 @@ export class Car{
     this.hold=Math.max(0,(this.hold||0)-dt);if(this.gear>0&&this.shift<=0){const sl=smooth(.55,.30,Math.min(W[0].mu||1,W[2].mu||1)),hi=lerp(3300,6500,clamp(want*1.15,0,1))*(1-sl*.30),k9=Math.abs(this.speed/WR)*fin*9.549,rv=k9*R[this.gear+1],lo=(want>.8?3300:1900)*(1-sl*.55),up=this.gear<6?k9*R[this.gear+2]:0;
       this.spin=rpm>rv*1.2&&sl>.2?(this.spin||0)+dt:0;if(this.gear<6&&this.hold<=0&&up>lo*1.06&&(Math.min(rpm,rv*1.15)>hi||this.spin>.35||rpm>6600)||rpm>6900&&this.gear<6&&up>1500){this.gear++;this.shift=.13;this.hold=.7;this.spin=0}else if(this.gear>1&&this.hold<=0&&rv<lo){this.gear--;this.shift=.16;this.hold=.5}}
     rpm=Math.max(rpm,900+want*1900*(1-smooth(2,9,v)));this.rpm+=(Math.min(rpm,7200)-this.rpm)*Math.min(1,dt*14);
-    const tq=(rpm<1000?.6:rpm<4300?lerp(.72,1,(rpm-1000)/3300):rpm<6400?lerp(1,.86,(rpm-4300)/2100):lerp(.86,0,(rpm-6400)/800))*((arc?520:560)+(this.nos?(arc?470:380):0))*this.engine;
+    const tq=(rpm<1000?.6:rpm<4300?lerp(.72,1,(rpm-1000)/3300):rpm<6400?lerp(1,.86,(rpm-4300)/2100):lerp(.86,0,(rpm-6400)/800))*((arc?520:560)+(this.nos?(arc?640:420):0))*this.engine;
     let T=this.shift>0?0:(thr>.02?tq*thr:-42*(rpm/4000))*ratio*(thr>.02?1:Math.sign(dr*ratio)||0);if(this.engine<.05)T=0;
     const sl9=smooth(.75,.45,Math.min(W[0].mu||1,W[2].mu||1)),gF=this.old?lerp(.06,.21,sl9):.19,gT=[gF,gF,.5-gF,.5-gF];for(const w of W){w.T=T*gT[w.i];const s0=.14+.14*w.loose;if(this.assist&&Math.abs(w.sl)>s0&&T*w.sl>0)w.T*=clamp(1-(Math.abs(w.sl)-s0)*5,.12,1);w.br=I.brk*(w.front?3300:2100);if(this.assist&&w.sl<-.14&&v>3)w.br*=arc?.42:.25;if(I.hand&&!w.front)w.br=3600;if(!I.thr&&v<.6)w.br=Math.max(w.br,1500)}
     // mechanizm o ograniczonym poślizgu
@@ -190,6 +202,7 @@ export class Car{
     const sp=this.speed,dg=.36*(1-(this.draft||0)*.35)*Math.abs(sp)/this.mass;for(let i=0;i<n;i++){const q=i*3,M=m[i]*dg;f[q]-=v[q]*M;f[q+1]-=v[q+1]*M+(this.old?.03:.25)*sp*sp*m[i]/this.mass;f[q+2]-=v[q+2]*M}
     if(this.wl>-1e8)this.water();
     if(this.ab){const[a,b,c]=this.ab;for(let i=0;i<n;i++){const q=i*3,M=m[i];f[q]+=a*M;f[q+1]+=b*M;f[q+2]+=c*M}}
+    if(this.luz>0&&this.in.thr>.2){const g=(this.in.rev?-1:1)*3.2*this.luz*this.in.thr,F=this.fw;for(let i=0;i<n;i++){const q=i*3,M=m[i]*g;f[q]+=F[0]*M;f[q+1]+=.35*Math.abs(M);f[q+2]+=F[2]*M}}
     if(this.esp){const s=this.esp/8,L=this.lt;for(const[k,g]of[[10,1],[9,1],[1,-1],[2,-1]])for(const i of[1,3]){const q=this.id[i+',0,'+k]*3;f[q]+=L[0]*s*g;f[q+1]+=L[1]*s*g;f[q+2]+=L[2]*s*g}}
     if(this.aU){const[A,B2,C2]=this.aU,o=this.o;const cx=o[0]+this.up[0]*.5,cy=o[1]+this.up[1]*.5,cz=o[2]+this.up[2]*.5;for(let i=0;i<n;i++){const q=i*3,x=p[q]-cx,y=p[q+1]-cy,z=p[q+2]-cz,M=m[i];f[q]+=(B2*z-C2*y)*M;f[q+1]+=(C2*x-A*z)*M;f[q+2]+=(A*y-B2*x)*M}}
     // nadwozie o ziemię
@@ -199,16 +212,20 @@ export class Car{
     this.ox=this.oz=0;if(imp>this.impact)this.impact=imp;
     for(let i=0;i<n;i++){const q=i*3,k=im[i]*DT;v[q]+=f[q]*k;v[q+1]+=f[q+1]*k;v[q+2]+=f[q+2]*k;p[q]+=v[q]*DT;p[q+1]+=v[q+1]*DT;p[q+2]+=v[q+2]*DT}
   }
+  // przebita przeszkoda oddaje autu część prędkości
+  pusc(d){if(d)for(let i=0;i<this.n;i++){this.v[i*3]+=d[0];this.v[i*3+2]+=d[1]}}
   hit(obs,imp){
     const{n,p,v,f,a,b}=this;for(const o of obs){const ov=o.vx!==undefined;this.ox=ov?o.vx:0;this.oz=ov?o.vz:0;
-      if(o.t=='cyl'){if(o.gone)continue;let tot=0;for(const e of this.surf){const i=a[e]*3,j=b[e]*3,ax=p[i],az=p[i+2];let bx=p[j]-ax,bz=p[j+2]-az;const ll=bx*bx+bz*bz;let t=ll>1e-9?((o.x-ax)*bx+(o.z-az)*bz)/ll:0;t=t<0?0:t>1?1:t;const dx=ax+bx*t-o.x,dz=az+bz*t-o.z,d2=dx*dx+dz*dz;if(d2>=o.r*o.r)continue;const y=p[i+1]+(p[j+1]-p[i+1])*t;if(y>o.top)continue;
-          const d=Math.sqrt(d2)||1e-4,X=dx/d,Z=dz/d,vn=(v[i]*(1-t)+v[j]*t)*X+(v[i+2]*(1-t)+v[j+2]*t)*Z;let F=Math.max(0,(o.r-d)*4e5-vn*350)*(vn>.1?.25:1);F=Math.min(F,o.soft?2500:42000);tot+=F;const fr=.35*F,tx=-Z,tv=(v[i]*(1-t)+v[j]*t)*tx+(v[i+2]*(1-t)+v[j+2]*t)*X,T=-clamp(tv*600,-fr,fr);
+      if(o.t=='cyl'){if(o.gone)continue;let tot=0;
+        // punkt osi podłużnej auta najbliższy słupowi: krawędź po złej stronie słupa jest cofana ku autu, więc słup nie zostaje w środku nadwozia
+        const O=this.o,A=this.fw,al=clamp((o.x-O[0])*A[0]+(o.z-O[2])*A[2],-.9,.6);let cx=O[0]+A[0]*al-o.x,cz=O[2]+A[2]*al-o.z;const cl=Math.hypot(cx,cz);if(cl>1e-3){cx/=cl;cz/=cl}const lu=this.luz||0;for(const e of this.surf){const i=a[e]*3,j=b[e]*3,ax=p[i],az=p[i+2];let bx=p[j]-ax,bz=p[j+2]-az;const ll=bx*bx+bz*bz;let t=ll>1e-9?((o.x-ax)*bx+(o.z-az)*bz)/ll:0;t=t<0?0:t>1?1:t;const dx=ax+bx*t-o.x,dz=az+bz*t-o.z,d2=dx*dx+dz*dz;if(d2>=o.r*o.r)continue;const y=p[i+1]+(p[j+1]-p[i+1])*t;if(y>o.top)continue;
+          let d=Math.sqrt(d2)||1e-4,X=dx/d,Z=dz/d;const zg=X*cx+Z*cz;if(cl>.25&&zg<.2){/* zła strona */X=cx;Z=cz;d*=Math.min(0,zg)}const vn=(v[i]*(1-t)+v[j]*t)*X+(v[i+2]*(1-t)+v[j+2]*t)*Z;let F=Math.max(0,(o.r-d)*4e5-vn*350)*(vn>.1?.25:1);F=Math.min(F,o.soft?2500:42000);if(lu)F*=1-.75*lu*(1-Math.max(0,zg));tot+=F;const fr=.35*F*(1-lu),tx=-Z,tv=(v[i]*(1-t)+v[j]*t)*tx+(v[i+2]*(1-t)+v[j+2]*t)*X,T=-clamp(tv*600,-fr,fr);
           if(Math.abs(tv)>1.2){const h=Math.min(F,9000)*Math.abs(tv)*DT*3.2e-5;this.scr[a[e]]=Math.min(1.5,this.scr[a[e]]+h*(1-t));this.scr[b[e]]=Math.min(1.5,this.scr[b[e]]+h*t)}const gx=X*F+tx*T,gz=Z*F+X*T;f[i]+=gx*(1-t);f[i+2]+=gz*(1-t);f[j]+=gx*t;f[j+2]+=gz*t}
-        if(tot>0){imp=Math.max(imp,tot);if(o.soft){o.e=(o.e||0)+tot*DT*Math.hypot(this.vel[0],this.vel[2]);if(o.e>1500){o.gone=true;this.events.push({t:'tree',o})}}}}
+        if(tot>0){imp=Math.max(imp,tot);if(this.napor&&!o.soft&&!o.nl)this.pusc(this.napor(o,tot*DT,this.mass));if(o.soft){o.e=(o.e||0)+tot*DT*Math.hypot(this.vel[0],this.vel[2]);if(o.e>1500){o.gone=true;this.events.push({t:'tree',o})}}}}
       else if(o.t=='sph'){let tot=0;for(let i=0;i<n;i++){const q=i*3,x=p[q]-o.x,y=p[q+1]-o.y,z=p[q+2]-o.z,d2=x*x+y*y+z*z;if(d2<o.r*o.r){const d=Math.sqrt(d2)||1e-4,N0=x/d,N1=y/d,N2=z/d,vn=(v[q]-this.ox)*N0+v[q+1]*N1+(v[q+2]-this.oz)*N2;const F=Math.min(o.cap||40000,Math.max(0,(o.r-d)*3.5e5-vn*600))*(vn>.1?.25:1);tot+=F;this.tang(q,N0,N1,N2,vn,F,.5)}}imp=Math.max(imp,tot)}
-      else if(o.t=='box'){let tot=0;for(let i=0;i<n;i++){const q=i*3,x=p[q]-o.x,y=p[q+1]-o.y,z=p[q+2]-o.z,lx=x*o.c-z*o.s,lz=x*o.s+z*o.c,px=o.hx-Math.abs(lx),pz=o.hz-Math.abs(lz),py=o.hy-y;if(px<=0||pz<=0||py<=0||y<-1)continue;let N0=0,N1=0,N2=0,d;
-          if(pz<=px&&pz<=py*1.5){d=pz;const s=Math.sign(lz);N0=o.s*s;N2=o.c*s}else if(px<py*1.5){d=px;const s=Math.sign(lx);N0=o.c*s;N2=-o.s*s}else{d=py;N1=1}
-          const vn=(v[q]-this.ox)*N0+v[q+1]*N1+(v[q+2]-this.oz)*N2,F=Math.min(o.cap||60000,Math.max(0,d*(o.k||5e5)-vn*700))*(vn>.1?.25:1);tot+=F;if(ov){o.ix-=N0*F*DT;o.iz-=N2*F*DT}this.tang(q,N0,N1,N2,vn,F,o.mu||.5)}imp=Math.max(imp,tot*(ov?.55:1))}
+      else if(o.t=='box'){if(o.gone)continue;let tot=0;const ex=this.o[0]-o.x,ez=this.o[2]-o.z,ol=ex*o.c-ez*o.s,oz=ex*o.s+ez*o.c,zx=Math.abs(ol)>o.hx?Math.sign(ol):0,zz=Math.abs(oz)>o.hz?Math.sign(oz):0,mu=(o.mu||.5)*(1-(this.luz||0));for(let i=0;i<n;i++){const q=i*3,x=p[q]-o.x,y=p[q+1]-o.y,z=p[q+2]-o.z,lx=x*o.c-z*o.s,lz=x*o.s+z*o.c,py=o.hy-y;let px=o.hx-Math.abs(lx),pz=o.hz-Math.abs(lz);if(px<=0||pz<=0||py<=0||y<-1)continue;let sx=Math.sign(lx),sz=Math.sign(lz),dz=null;if(o.dz){/* wyłom: w środku pusto, a jego brzeg trzyma auto w otworze */let e=1e9;for(const h of o.dz){const u=lx<h[0]?h[0]-lx:lx>h[1]?h[1]-lx:0,w=lz<h[2]?h[2]-lz:lz>h[3]?h[3]-lz:0,l=Math.hypot(u,w);if(l<e){e=l;dz=[u,w,l]}}if(!e)continue;if(!(zx||zz)||e<Math.min(px,pz)){if(e>2.5)continue;dz[0]/=e;dz[1]/=e}else dz=null}if(zx||zz){if(zx){sx=zx;px=o.hx-lx*zx}else px=1e9;if(zz){sz=zz;pz=o.hz-lz*zz}else pz=1e9}let N0=0,N1=0,N2=0,d;
+          if(dz){d=Math.min(dz[2],.5);N0=o.c*dz[0]+o.s*dz[1];N2=-o.s*dz[0]+o.c*dz[1]}else if(pz<=px&&pz<=py*1.5){d=pz;const s=sz;N0=o.s*s;N2=o.c*s}else if(px<py*1.5){d=px;const s=sx;N0=o.c*s;N2=-o.s*s}else{d=py;N1=1}
+          const vn=(v[q]-this.ox)*N0+v[q+1]*N1+(v[q+2]-this.oz)*N2,F=Math.min(o.cap||60000,Math.max(0,d*(o.k||5e5)-vn*700))*(vn>.1?.25:1);tot+=F;if(ov){o.ix-=N0*F*DT;o.iz-=N2*F*DT}this.tang(q,N0,N1,N2,vn,F,mu)}imp=Math.max(imp,tot*(ov?.55:1));if(tot>0&&o.dom&&this.napor)this.pusc(this.napor(o,tot*DT,this.mass))}
     }
     return imp
   }
